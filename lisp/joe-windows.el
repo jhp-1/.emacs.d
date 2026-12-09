@@ -312,7 +312,7 @@ reads from the minibuffer after the repeat map has exited."
 ;; Directional movement again, this time spelled without modifiers on the arrow
 ;; keys. Two reasons, either sufficient on its own:
 ;;
-;;   1. kmscon on the x270 drops Control and Meta from arrow keys before Emacs
+;;   1. kmscon on the console drops Control and Meta from arrow keys before Emacs
 ;;      sees them — the same failure documented for `C-<tab>' in joe-ui.el, and
 ;;      confirmed there from `recent-keys'. `C-M-<right>' is simply untypeable
 ;;      on that machine; `C-x w l' is not.
@@ -418,7 +418,7 @@ reads from the minibuffer after the repeat map has exited."
 ;;
 ;; `M-j' duplicates `C-M-j' (`default-indent-new-line') in stock Emacs, so it is
 ;; the cheapest usable key, and unlike `C-;' or `C-,' it is typeable on the
-;; x270's console — the same constraint that moved embark to `C-c .' in
+;; the console — the same constraint that moved embark to `C-c .' in
 ;; joe-completion.el.
 ;; Act on something visible without going there first. avy already knows how to
 ;; select a distant position; embark already knows how to offer the right verbs
@@ -488,7 +488,7 @@ Installed on `.' in `avy-dispatch-alist'."
 ;;      everything deriving from special-mode — so the popup-hiding half of
 ;;      popper duplicated a key the hand already knew.
 ;;   2. Its summon/cycle half (`C-`' / `M-`') went unused, and neither key is
-;;      typeable on the x270 console anyway (see the kmscon note above), so
+;;      typeable on the console console anyway (see the kmscon note above), so
 ;;      the feature was never reachable from half this configuration's hosts.
 ;;
 ;; It also left `*Warnings*' half-managed: the diagnostics rule below owns that

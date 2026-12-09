@@ -37,7 +37,7 @@ sets that elsewhere, is skipped here -- see joe-ui.el.")
 (defvar joe/android-auto-dark nil
   "When non-nil, let auto-dark follow the Android system theme.
 Leave this off.  It was written as \"off until verified on the device\";
-it has now been verified, on a Pixel 7a running Android 17, and it
+it has now been verified, on an Android device running Android 17, and it
 CANNOT work from this APK.  Both ways of reading the system setting are
 refused to an ordinary app UID:
 

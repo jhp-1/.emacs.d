@@ -32,8 +32,11 @@ url/
 network-security.data
 daemon-exit.log
 
-# Generated intermediate for tools/mkreadme.py
-tools/iso.txt
-
 # Local research configuration
 /lisp/joe-counting-house.el
+
+# Local settings
+/local-settings.el
+/.claude/settings.local.json
+/lisp/joe-confined-access.md
+/nixos/HANDOFF.md

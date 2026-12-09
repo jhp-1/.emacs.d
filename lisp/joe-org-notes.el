@@ -77,10 +77,10 @@
 (with-eval-after-load 'org-capture
   (setq org-capture-templates
         `(("l" "Link" entry
-           (file+headline ,(expand-file-name "20240410T184722--reading-list__life_reading.org" joe/notes-dir) "Websites")
+           (file+headline ,(expand-file-name (or (bound-and-true-p joe/reading-list-file) "reading-list.org") joe/notes-dir) "Websites")
            "* %?\n  %a")
           ("t" "Task" entry
-           (file ,(expand-file-name "20241021T152220--tasks.org" joe/notes-dir))
+           (file ,(expand-file-name (or (bound-and-true-p joe/tasks-file) "tasks.org") joe/notes-dir))
            "* TODO %?\n  SCHEDULED: %t")
 
           ("n" "New note (with Denote)" plain
@@ -104,8 +104,8 @@
 ;; view and a keybinding are settings for a single org file, not a subsystem.
 ;; (joe-counting-house.el stays separate - that one is a real subsystem with
 ;; its own transient menu and harvest machinery.)
-(defconst joe/career-applications-file
-  (expand-file-name "career/20260624T102500--job-applications__career.org" joe/notes-dir)
+(defvar joe/career-applications-file
+  (expand-file-name "career/applications.org" joe/notes-dir)
   "Denote note holding the job applications.
 Lives in the `career/' project silo (git repo), not the notes root.")
 
@@ -151,7 +151,7 @@ Lives in the `career/' project silo (git repo), not the notes root.")
               (expand-file-name "attachments" denote-directory)))
   ;; Without this, `denote-dired-mode' matches those two directories EXACTLY
   ;; and no others, so every subdirectory falls back to raw file names --
-  ;; journal/ listed 20230802T171041--wednesday-2-august-2023__journal.org
+  ;; journal/ listed TIMESTAMP--note.org
   ;; rather than "Wednesday  2 August 2023", while Notes/ itself was fine. The
   ;; identifier is ~20 characters before the title even starts, which on a
   ;; phone is most of the width; journal/ is also where the agenda files live,
@@ -167,7 +167,7 @@ Lives in the `career/' project silo (git repo), not the notes root.")
   (setq denote-buffer-name-prefix "<Denote> ")
   ;; Both settings above are inert without this: they only configure a mode
   ;; that was never switched on, so buffers kept their raw file names
-  ;; (20260828T164500--reading-the-deductions__kant_material_reading.org) and
+  ;; (TIMESTAMP--note.org) and
   ;; nothing ever consulted the format. `denote-rename-buffer-mode' is what
   ;; installs the hook that rewrites the buffer name after a file is visited or
   ;; renamed. It is off by default in Denote, so it must be enabled explicitly.
@@ -235,8 +235,8 @@ Lives in the `career/' project silo (git repo), not the notes root.")
 ;; followed by a link displays the target's live contents in the buffer, while
 ;; the file on disk keeps nothing but the one-line keyword.
 ;;
-;;   #+transclude: [[denote:20260714T173000::#h4f2a][Hub::Method]]
-;;   #+transclude: [[denote:20260714T173000::*Method]] :only-contents :level 2
+;;   #+transclude: [[denote:20200101T000000::#h4f2a][Hub::Method]]
+;;   #+transclude: [[denote:20200101T000000::*Method]] :only-contents :level 2
 ;;
 ;; `:only-contents' drops the heading line itself; `:level N' re-levels the
 ;; transcluded subtree to fit where it lands.

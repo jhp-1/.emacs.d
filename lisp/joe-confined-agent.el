@@ -54,7 +54,7 @@
   (global-set-key (kbd "C-c z") #'joe/confined-agent))
 
 ;; These checks prevent accidental host launches through Agent Shell. They are
-;; not an OS boundary against arbitrary Elisp or an unrestricted Joe process.
+;; not an OS boundary against arbitrary Elisp or an unrestricted host process.
 (defun joe/confined-agent--guard-client (original &rest arguments)
   "Allow only the fixed connector, without launch overrides."
   (unless (and (equal (plist-get arguments :command)
@@ -98,7 +98,7 @@
     (let ((guide (with-temp-buffer
                    (set-buffer-multibyte nil)
                    (insert-file-contents-literally
-                    "/home/joe/.emacs.d/lisp/joe-confined-access.md")
+                    (expand-file-name "lisp/joe-confined-access.md" user-emacs-directory))
                    ;; ACP's JSON serializer needs Unicode text, not raw UTF-8 bytes.
                    (decode-coding-string (buffer-string) 'utf-8-unix)))
           (result (copy-tree blocks t)))

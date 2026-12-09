@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(timeout 300 emacs -Q --batch --eval \"\\(progn \\(setq native-comp-jit-compilation nil\\) \\(package-activate-all\\) \\(byte-compile-file \\\\\"/home/joe/.emacs.d/elpa/magit-20260808.323/magit-git.el\\\\\"\\) \\(byte-compile-file \\\\\"/home/joe/.emacs.d/elpa/magit-20260808.323/magit-mode.el\\\\\"\\)\\)\")"
-    ]
-  }
-}

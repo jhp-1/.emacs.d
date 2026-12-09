@@ -43,7 +43,7 @@
 
 ;;;;; compile-angel
 ;; Disabled outright on noexec-home hosts rather than tuned. Two distinct
-;; failures came from it on the x270:
+;; failures came from it on the console:
 ;;   1. It calls native-compile EXPLICITLY, ignoring
 ;;      `native-comp-jit-compilation', so it emitted .eln files into a noexec
 ;;      /home that then could not be dlopen'd ("failed to map segment from
@@ -56,7 +56,7 @@
 ;; small and the failure modes are not. It stays fully enabled elsewhere.
 ;;
 ;; Gated on `joe/noexec-home-p', not on the appliance: failure 1 is a property
-;; of a noexec /home, so it applies verbatim to the nixdesktop. Note that
+;; of a noexec /home, so it applies verbatim to the Nix desktop. Note that
 ;; setting `native-comp-jit-compilation' to nil does NOT cover this — the whole
 ;; point of failure 1 is that compile-angel ignores that variable.
 ;;
@@ -116,7 +116,7 @@ exited successfully."
                 ;; Byte-compilation only. `-Q' skips early-init.el, so the
                 ;; native-comp guards there are absent, and a JIT .eln would
                 ;; land in an eln-cache that a noexec /home cannot dlopen from
-                ;; — the exact x270 failure documented above.
+                ;; — the exact console failure documented above.
                 (setq native-comp-jit-compilation nil
                       native-comp-enable-subr-trampolines nil)
                 (require 'package)
@@ -218,7 +218,7 @@ initial non-graphical frame.  Skips the update unless both are real colors."
 ;;
 ;; Shared storage (/sdcard, i.e. /storage/emulated/0) has none of that problem:
 ;; it is an ordinary path, so Emacs and its subprocesses both see it -- verified
-;; on the Pixel 7a by running git there from inside Emacs. It is also the only
+;; on the Android device by running git there from inside Emacs. It is also the only
 ;; option the SYNCTHING APP can see. A directory under Termux's home would work
 ;; for subprocesses too, but nothing except Termux can read it, so keeping notes
 ;; there would mean running a second Syncthing instance inside Termux purely to
