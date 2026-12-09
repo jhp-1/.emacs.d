@@ -1,5 +1,8 @@
 ;;; early-init.el --- Early init -*- lexical-binding: t; -*-
 
+;; Load per-machine settings before applying platform-specific options.
+(load (expand-file-name "local-settings.el" user-emacs-directory) t 'nomessage)
+
 ;; Defer garbage collection further back in the startup process
 (setq gc-cons-threshold most-positive-fixnum)
 

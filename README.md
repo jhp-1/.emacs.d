@@ -1,27 +1,5 @@
-# dotemacs
+# Emacs configuration
 
-Personal Emacs configuration.
+Requires Emacs 30+. `early-init.el` configures startup. `init.el` loads modules from `lisp/`.
 
-## Structure
-
-```
-.
-├── init.el           # Entry point
-├── early-init.el     # Early init (GC, UI suppression)
-└── lisp/
-    ├── joe-core.el       # Package management, core settings
-    ├── joe-completion.el # Vertico, Corfu, Cape, Consult, Embark
-    ├── joe-files.el      # Dired, ibuffer, file management
-    ├── joe-mail.el       # Notmuch, mu4e, msmtp
-    ├── joe-org-notes.el  # Org, Denote, org-ql
-    ├── joe-research.el   # Citar, PDF tools, bibliography
-    ├── joe-tools.el      # Magit, rg, shells (PowerShell/eshell), eww, tmr
-    └── joe-ui.el         # Themes, modeline, fonts, UI
-```
-
-## Platform notes
-
-Config runs on both Linux/WSL and native Windows Emacs (30+).
-On Windows, Unix tools (notmuch, mbsync, msmtp) are
-called through `.cmd` wrapper scripts in `C:/Users/Joe/bin` that
-delegate to WSL via `wsl.exe`.
+Set host options, mail identity, feed subscriptions, and theme coordinates in the ignored `local-settings.el`.

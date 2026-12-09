@@ -5,8 +5,8 @@
 
 (require 'joe-core)                      ; joe/notes-dir
 
-(defconst joe/career-applications-file
-  (expand-file-name "career/20260624T102500--job-applications__career.org" joe/notes-dir)
+(defvar joe/career-applications-file
+  (expand-file-name "career/applications.org" joe/notes-dir)
   "Denote note the job-application capture template files into.
 Lives in the `career/' project silo (git repo), not the notes root.")
 

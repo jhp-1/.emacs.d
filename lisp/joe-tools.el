@@ -31,7 +31,7 @@
 (defun ghostel-home ()
   "Open ghostel in the home directory."
   (interactive)
-  (let ((default-directory "C:/Users/Joe/"))
+  (let ((default-directory (expand-file-name "~/")))
     (ghostel)))
 
 (use-package ghostel
@@ -65,14 +65,13 @@
 
 ;;;; Windows-only: explicit PATH and exec-path additions
 ;; On Windows, exec-path-from-shell is not used (it requires a POSIX shell).
-;; C:/Users/Joe/bin contains .cmd wrappers that bridge to WSL tools
+;; ~/bin contains .cmd wrappers that bridge to WSL tools
 ;; (notmuch.cmd, mbsync.cmd, msmtp.cmd, etc.).
 (when (eq system-type 'windows-nt)
-  (setenv "HOME" "C:/Users/Joe")
-  (dolist (p '("C:/Program Files/Git/usr/bin"
+  (dolist (p (list "C:/Program Files/Git/usr/bin"
                "C:/msys64/usr/bin"
                "C:/msys64/mingw64/bin"
-               "C:/Users/Joe/bin"))
+               (expand-file-name "~/bin")))
     (add-to-list 'exec-path p t))
   ;; Pipe performance: eliminate the ~50 ms per-read latency Emacs adds by
   ;; default on Windows.  This significantly speeds up magit, rg, notmuch and
