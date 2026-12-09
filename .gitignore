@@ -24,3 +24,6 @@ transient/
 url/
 .last-package-update-day
 network-security.data
+
+# Local research configuration
+/lisp/joe-counting-house.el
