@@ -34,3 +34,6 @@ daemon-exit.log
 
 # Generated intermediate for tools/mkreadme.py
 tools/iso.txt
+
+# Local research configuration
+/lisp/joe-counting-house.el

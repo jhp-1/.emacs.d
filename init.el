@@ -64,7 +64,7 @@
                          (require 'joe-org-notes)
                          (require 'joe-research)
                          (require 'joe-python)
-                         (require 'joe-counting-house)))
+                         (require 'joe-counting-house nil t)))
 
   (run-with-idle-timer 0.5 nil
                        (lambda ()
