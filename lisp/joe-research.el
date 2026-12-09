@@ -561,7 +561,7 @@ Works from Dired buffer with DOI in filename."
   (define-key dired-mode-map (kbd "C-c d") 'my/import-and-link-by-doi-from-filename))
 
 ;;;; PDF annotation import
-;; pdfannots is the jhp-1 fork (org output, `-f org' by default), vendored
+;; pdfannots is a fork (org output, `-f org' by default), vendored
 ;; alongside a pure-Python pdfminer.six under `joe/pdfannots-vendor-dir'
 ;; rather than installed: this box has no pip, and the nix daemon refuses
 ;; connections, so neither `pip install' nor `nix-shell' is available.
@@ -990,7 +990,7 @@ Uses the cached PDF scan; see `joe/rescan-annotated-pdfs'."
 makes no changes: no bib writes, no file copies, no deletions.")
 
 (defvar joe/epub-to-boox-converter
-  "/home/joe/.local/lib/lockdown-host-runtime-20261116/tools/epub-to-boox-pdf.py"
+  (expand-file-name "~/bin/epub-to-boox-pdf.py")
   "Python converter used by the book importer for EPUB input.")
 
 (defun joe/--prepare-book-for-import (source)

@@ -184,11 +184,12 @@ Keep the agent name so similarly titled sessions remain recognizable."
   (("C-c z" . joe/confined-agent)
    ("C-c Z" . agent-shell-switch-buffer)))
 
-(use-package agent-shell-notifications
-  ;; Load the fixed host copy, not the agent-writable source checkout.
-  :load-path "/home/joe/.local/lib/lockdown-host-runtime-20261116/agent-shell-notifications"
-  :after agent-shell
-  :hook (agent-shell-mode . agent-shell-notifications-mode))
+(when-let* ((runtime (bound-and-true-p joe/host-runtime-directory)))
+  (add-to-list 'load-path (expand-file-name "agent-shell-notifications" runtime))
+  (use-package agent-shell-notifications
+    ;; Load the fixed host copy, not the agent-writable source checkout.
+    :after agent-shell
+    :hook (agent-shell-mode . agent-shell-notifications-mode)))
 
 (defun joe/agent-recall-style-transcript ()
   "Give an Agent Recall transcript a read-only reading layout."
@@ -200,17 +201,18 @@ Keep the agent name so similarly titled sessions remain recognizable."
       (setq-local markdown-fontify-code-blocks-natively t)
       (markdown-toggle-markup-hiding 1))))
 
-(use-package agent-recall
-  ;; Source updates require review before replacing this fixed host copy.
-  :load-path "/home/joe/.local/lib/lockdown-host-runtime-20261116/agent-recall"
-  :after agent-shell
-  :hook ((agent-shell-mode . agent-recall-track-sessions)
-         (agent-recall-transcript-mode . joe/agent-recall-style-transcript))
-  :config
-  (setq agent-recall-search-paths '("~/projects" "~/.emacs.d" "~/Notes" "~/Downloads")
-        agent-recall-extra-transcript-dirs '((:dir "~/.agent-shell/transcripts"))
-        agent-recall-search-function 'consult-ripgrep
-        agent-recall-browse-sort 'modified-desc))
+(when-let* ((runtime (bound-and-true-p joe/host-runtime-directory)))
+  (add-to-list 'load-path (expand-file-name "agent-recall" runtime))
+  (use-package agent-recall
+    ;; Source updates require review before replacing this fixed host copy.
+    :after agent-shell
+    :hook ((agent-shell-mode . agent-recall-track-sessions)
+           (agent-recall-transcript-mode . joe/agent-recall-style-transcript))
+    :config
+    (setq agent-recall-search-paths '("~/projects" "~/.emacs.d" "~/Notes" "~/Downloads")
+          agent-recall-extra-transcript-dirs '((:dir "~/.agent-shell/transcripts"))
+          agent-recall-search-function 'consult-ripgrep
+          agent-recall-browse-sort 'modified-desc)))
 
 ;; New default sessions use the confined service. No unrestricted fallback.
 ;; Existing conversations are not migrated or killed.

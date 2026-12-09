@@ -94,25 +94,14 @@ than in a Storage Access Framework folder.")
 (setq native-comp-async-report-warnings-errors nil)
 (setq warning-suppress-types '((comp)))
 
-;; The x270 is a locked-down console appliance: /home is mounted noexec, so
-;; native-compiled .eln files cannot be dlopen'd from the user eln-cache, and
-;; there is no GUI at all. Everything keyed off this constant is a no-op on
-;; every other machine — an earlier revision set the native-comp variables
-;; unconditionally, which disabled native-comp on hosts that could use it.
-(defconst joe/console-appliance-p (string= (system-name) "x270")
-  "Non-nil on the x270 console appliance (noexec /home, no window system).")
+;; Enable these in local-settings.el for the relevant host.
+(defvar joe/console-appliance-p nil
+  "Non-nil on a console with a noexec home directory.")
+(defvar joe/nix-emacs-p nil
+  "Non-nil when Emacs packages come from Nix `emacsWithPackages'.")
 
-;; Hosts whose Emacs is built by Nix `emacsWithPackages'. On these, packages
-;; with native modules or a version-locked CLI — pdf-tools (epdfinfo), jinx
-;; (jinx-mod.so), notmuch (elisp must match the notmuch CLI) — are provided by
-;; Emacs itself and MUST be `:ensure nil', because MELPA cannot build the
-;; native parts here (and on the appliance they could not be dlopen'd from a
-;; noexec /home anyway). Pure-elisp packages are unaffected — they still come
-;; from MELPA on every host. See ~/nixos-configs/x270-console-appliance/HANDOFF.md
-;; §7. Add other Nix hosts (e.g. the x270, once its Emacs is emacsWithPackages)
-;; to this list as they migrate.
-(defconst joe/nix-emacs-p (member (system-name) '("nixdesktop"))
-  "Non-nil on hosts where Emacs packages come from Nix `emacsWithPackages'.")
+;; Load per-machine settings before applying platform-specific options.
+(load (expand-file-name "local-settings.el" user-emacs-directory) t 'nomessage)
 
 ;; Hosts whose /home is mounted noexec. There, Emacs may not dlopen anything it
 ;; writes into ~/.emacs.d/eln-cache: the load fails with "failed to map segment
@@ -123,7 +112,7 @@ than in a Storage Access Framework folder.")
 ;; executable, so they keep working; only JIT output is a problem. Turning JIT
 ;; off costs some speed and nothing else.
 ;; Kept separate from `joe/console-appliance-p': that gate is about having no
-;; GUI, and the two happen to coincide on the x270 but not elsewhere.
+;; GUI, and the two happen to coincide on the console but not elsewhere.
 (defconst joe/noexec-home-p (or joe/console-appliance-p joe/nix-emacs-p)
   "Non-nil where $HOME is noexec, so .eln in the user eln-cache cannot load.")
 
@@ -144,12 +133,12 @@ than in a Storage Access Framework folder.")
                                         "~")))
   "Non-nil when a Nerd Font has been installed into Android's ~/fonts.
 Install SymbolsNerdFontMono-Regular.ttf (for the icon glyphs) alongside
-the JetBrainsMono NFM faces (for text); see the Pixel 7a handoff.")
+the JetBrainsMono NFM faces (for text).")
 
 ;; Hosts with no nerd-icons-patched font, where the icon packages render a row
 ;; of replacement boxes rather than glyphs.  Two unrelated causes, same symptom
 ;; and same fix, so they share a constant:
-;;   - the x270's console (kmscon, built without pango) has no fontconfig
+;;   - the console (kmscon, built without pango) has no fontconfig
 ;;     fallback at all, so the one configured font must carry the glyph;
 ;;   - Android, unless a Nerd Font has actually been installed (above).
 (defconst joe/no-icon-font-p

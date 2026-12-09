@@ -23,11 +23,6 @@
 ;; runs, composing a message has loaded the file.
 (declare-function notmuch-mua-attachment-check "notmuch-mua")
 
-;;;;; Identity
-
-(setq user-full-name "Joe"
-      user-mail-address "josephheberpercy@gmail.com")
-
 ;;;;; Credentials
 ;; Make the GPG-encrypted ~/.password-store a backend for auth-source, so
 ;; secrets (e.g. the Gmail app password) are read decrypted on demand rather

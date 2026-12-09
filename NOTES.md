@@ -1,13 +1,5 @@
 # Notes
 
-The long version. Everything here used to live in the README, which now has
-better things to do (see the shelf). This is the file to read when a machine
-starts behaving oddly and you want to know whether it was on purpose.
-
-Most of it is also in the module comments, next to the code it explains — that
-is the copy that will stay honest, since it is the one you trip over while
-editing. This file is the map.
-
 ## Platform notes
 
 Runs on Emacs 30+ on three machines: a NixOS desktop, a locked-down console
@@ -34,7 +26,7 @@ in `joe-core.el` is kept because it costs nothing until something dies.
 `joe-ui.el` uses [ef-themes](https://github.com/protesilaos/ef-themes):
 `ef-day` for light and `ef-autumn` for dark. `<f8>` toggles
 exactly this pair. Desktop `auto-dark` follows the OS, while Android and the
-console appliance follow the London sunrise/sunset timer. PDF midnight colours
+console appliance follow a sunrise/sunset timer. PDF midnight colours
 are refreshed by `enable-theme-functions` for every theme switch.
 
 GNU ELPA installs `ef-themes` and its `modus-themes` dependency. The old
@@ -42,13 +34,13 @@ GNU ELPA installs `ef-themes` and its `modus-themes` dependency. The old
 Fresh-host package installation, Android, and console rendering have not been
 verified.
 
-## The console appliance (`x270`)
+## Console profile
 
-A ThinkPad X270 running NixOS as a non-graphical, locked-down Emacs box.
-`early-init.el` defines:
+The console profile supports terminal Emacs on a `noexec` home filesystem.
+Enable the profile in `local-settings.el`:
 
 ```elisp
-(defconst joe/console-appliance-p (string= (system-name) "x270") ...)
+(setq joe/console-appliance-p t)
 ```
 
 Everything appliance-specific is gated on that constant, so **none of it

@@ -161,23 +161,19 @@ Without FRAME, use the selected frame."
 ;; it (see the auto-dark block below). Uses built-in solar.el rather than the
 ;; `circadian' package - it is ~25 lines and avoids a dependency on machines
 ;; where installing things is deliberately awkward.
-;;
-;; Coordinates are approximate on purpose: 0.1 degree is well under a minute of
-;; error, and being 50km out moves sunrise by about two minutes.
 (require 'solar)
-(setq calendar-latitude 51.5
-      calendar-longitude -0.1
-      calendar-location-name "London")
 
 (defun joe/solar-times ()
   "Return (SUNRISE . SUNSET) today as float hours, or nil if unavailable.
 Polar day/night and other edge cases make `solar-sunrise-sunset' return a
 list without usable times; callers must handle nil."
-  (let* ((data (solar-sunrise-sunset (calendar-current-date)))
-         (rise (caar data))
-         (set (car (cadr data))))
-    (when (and (numberp rise) (numberp set))
-      (cons rise set))))
+  (when (and (numberp calendar-latitude)
+             (numberp calendar-longitude))
+    (let* ((data (solar-sunrise-sunset (calendar-current-date)))
+           (rise (caar data))
+           (set (car (cadr data))))
+      (when (and (numberp rise) (numberp set))
+        (cons rise set)))))
 
 (defun joe/solar-theme-for-now ()
   "Return the theme appropriate to the current time of day."

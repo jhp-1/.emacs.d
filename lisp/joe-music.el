@@ -6,8 +6,8 @@
 
 (defvar joe/music--jack-library-directory nil)
 
-(defconst joe/music-project-directory
-  "/home/joe/projects/emacs-music-spike/"
+(defvar joe/music-project-directory
+  (expand-file-name "~/projects/emacs-music-spike/")
   "Project used for the SuperCollider/Overtone comparison.")
 
 (defun joe/music--jack-library-directory ()
