@@ -233,23 +233,20 @@
   ;; Replaces auto-dark on this box, which has no OS appearance setting to
   ;; poll. Uses built-in solar.el rather than the `circadian' package - it is
   ;; ~25 lines and avoids a dependency on a machine where installing things is
-  ;; deliberately awkward. Coordinates are approximate on purpose: 0.1 degree
-  ;; is well under a minute of error, and being 50km out moves sunrise by
-  ;; about two minutes.
+  ;; deliberately awkward.
   (require 'solar)
-  (setq calendar-latitude 51.5
-        calendar-longitude -0.1
-        calendar-location-name "London")
 
   (defun joe/console--solar-times ()
     "Return (SUNRISE . SUNSET) today as float hours, or nil if unavailable.
 Polar day/night and other edge cases make `solar-sunrise-sunset' return a
 list without usable times; callers must handle nil."
-    (let* ((data (solar-sunrise-sunset (calendar-current-date)))
-           (rise (caar data))
-           (set (car (cadr data))))
-      (when (and (numberp rise) (numberp set))
-        (cons rise set))))
+    (when (and (numberp calendar-latitude)
+               (numberp calendar-longitude))
+      (let* ((data (solar-sunrise-sunset (calendar-current-date)))
+             (rise (caar data))
+             (set (car (cadr data))))
+        (when (and (numberp rise) (numberp set))
+          (cons rise set)))))
 
   (defun joe/console-theme-for-now ()
     "Return the theme appropriate to the current time of day."

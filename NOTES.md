@@ -1,13 +1,5 @@
 # Notes
 
-The long version. Everything here used to live in the README, which now has
-better things to do (see the shelf). This is the file to read when a machine
-starts behaving oddly and you want to know whether it was on purpose.
-
-Most of it is also in the module comments, next to the code it explains — that
-is the copy that will stay honest, since it is the one you trip over while
-editing. This file is the map.
-
 ## Platform notes
 
 Runs on Emacs 30+ on three machines: a NixOS desktop, a locked-down console
@@ -29,13 +21,13 @@ they live: `joe/--citekey-unsafe-rx` still strips the full hostile set,
 because the library syncs to `/sdcard` on Android; and the daemon-exit logger
 in `joe-core.el` is kept because it costs nothing until something dies.
 
-## The console appliance (`x270`)
+## Console profile
 
-A ThinkPad X270 running NixOS as a non-graphical, locked-down Emacs box.
-`early-init.el` defines:
+The console profile supports terminal Emacs on a `noexec` home filesystem.
+Enable the profile in `local-settings.el`:
 
 ```elisp
-(defconst joe/console-appliance-p (string= (system-name) "x270") ...)
+(setq joe/console-appliance-p t)
 ```
 
 Everything appliance-specific is gated on that constant, so **none of it

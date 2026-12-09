@@ -123,7 +123,7 @@ prints** in the next command — the package name can differ between builds.
 Then, in Termux (which can write there, because of the shared UID):
 
 ```sh
-git clone https://github.com/jhp-1/.emacs.d \
+git clone "$EMACS_CONFIG_URL" \
     /data/data/org.gnu.emacs/files/.emacs.d
 ```
 

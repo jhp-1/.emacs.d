@@ -69,10 +69,10 @@
 (with-eval-after-load 'org-capture
   (setq org-capture-templates
         `(("l" "Link" entry
-           (file+headline ,(expand-file-name "20240410T184722--reading-list__life_reading.org" joe/notes-dir) "Websites")
+           (file+headline ,(expand-file-name (or (bound-and-true-p joe/reading-list-file) "reading-list.org") joe/notes-dir) "Websites")
            "* %?\n  %a")
           ("t" "Task" entry
-           (file ,(expand-file-name "20241021T152220--tasks.org" joe/notes-dir))
+           (file ,(expand-file-name (or (bound-and-true-p joe/tasks-file) "tasks.org") joe/notes-dir))
            "* TODO %?\n  SCHEDULED: %t")
 
           ("n" "New note (with Denote)" plain
@@ -96,8 +96,8 @@
 ;; view and a keybinding are settings for a single org file, not a subsystem.
 ;; (joe-counting-house.el stays separate - that one is a real subsystem with
 ;; its own transient menu and harvest machinery.)
-(defconst joe/career-applications-file
-  (expand-file-name "career/20260624T102500--job-applications__career.org" joe/notes-dir)
+(defvar joe/career-applications-file
+  (expand-file-name "career/applications.org" joe/notes-dir)
   "Denote note holding the job applications.
 Lives in the `career/' project silo (git repo), not the notes root.")
 
@@ -194,8 +194,8 @@ Lives in the `career/' project silo (git repo), not the notes root.")
 ;; followed by a link displays the target's live contents in the buffer, while
 ;; the file on disk keeps nothing but the one-line keyword.
 ;;
-;;   #+transclude: [[denote:20260714T173000::#h4f2a][Hub::Method]]
-;;   #+transclude: [[denote:20260714T173000::*Method]] :only-contents :level 2
+;;   #+transclude: [[denote:20200101T000000::#h4f2a][Hub::Method]]
+;;   #+transclude: [[denote:20200101T000000::*Method]] :only-contents :level 2
 ;;
 ;; `:only-contents' drops the heading line itself; `:level N' re-levels the
 ;; transcluded subtree to fit where it lands.
