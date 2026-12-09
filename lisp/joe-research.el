@@ -990,7 +990,7 @@ Uses the cached PDF scan; see `joe/rescan-annotated-pdfs'."
 makes no changes: no bib writes, no file copies, no deletions.")
 
 (defvar joe/epub-to-boox-converter
-  (expand-file-name "epub-to-boox-pdf.py" (expand-file-name "~/bin"))
+  "/home/joe/.local/lib/lockdown-host-runtime-20261116/tools/epub-to-boox-pdf.py"
   "Python converter used by the book importer for EPUB input.")
 
 (defun joe/--prepare-book-for-import (source)

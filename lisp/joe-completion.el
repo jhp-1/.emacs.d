@@ -188,6 +188,7 @@
 (use-package embark
   :ensure t
   :bind
+  ("<f9>" . embark-act)
   ("C-c ." . embark-act)
   ("C-c ;" . embark-dwim)                     ;; act with the default action
   ("C-c ," . embark-collect)
@@ -195,7 +196,12 @@
   :init
   ;; C-h after a prefix key (C-x C-h, C-c C-h, ...) now opens a searchable
   ;; completion list of that prefix's bindings rather than a static grid.
-  (setq prefix-help-command #'embark-prefix-help-command))
+  (setq prefix-help-command #'embark-prefix-help-command
+        embark-prompter #'embark-completing-read-prompter
+        ;; The minibuffer already lists actions. Only indicate the target.
+        embark-indicators '(embark-minimal-indicator
+                            embark-highlight-indicator
+                            embark-isearch-highlight-indicator)))
 
 ;;;; consult
 (use-package consult

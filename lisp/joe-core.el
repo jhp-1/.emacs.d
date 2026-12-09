@@ -547,5 +547,8 @@ Version: 2022-04-05"
 
 (add-hook 'kill-emacs-hook #'joe/log-daemon-exit)
 
+;; Agent-writable projects must not run local eval during file visits.
+(setq-default enable-local-eval nil)
+
 (provide 'joe-core)
 ;;; joe-core.el ends here

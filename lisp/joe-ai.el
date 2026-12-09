@@ -13,7 +13,9 @@
 ;; The trade-off to remember: ACP is a layer behind the CLI, so newly shipped
 ;; Claude Code features (skills, hooks, new slash commands) can take a while to
 ;; surface here.  When something is missing, the CLI in a terminal is the
-;; fallback, not a bug in this file.
+;; historical fallback. New Agent Shell host launches are now blocked.
+;; Use the confined runtime instead. Explicit host CLI execution remains outside
+;; this Emacs safeguard.
 
 ;;; Code:
 
@@ -26,6 +28,35 @@
 (declare-function agent-shell-make-environment-variables "agent-shell")
 
 ;;;; agent-shell
+
+(with-eval-after-load 'embark
+  (require 'joe-agent-shell-links))
+
+(defun joe/agent-shell-parse-shared-link (parse url)
+  "Resolve confined Agent Shell links to the matching desktop files."
+  (or (funcall parse url)
+      (unless (file-remote-p default-directory)
+        (let ((case-fold-search nil))
+          (when (string-match
+                 (rx bos (? "file://") "/files/"
+                     (group (or "Documents" "Downloads" "Music" "Notes"
+                                "Pictures" "Texts" "Videos" "archive" "bin"
+                                "projects" "secure-archive" "sound"))
+                     "/" (group (* anything)) eos)
+                 url)
+            (let* ((share (match-string 1 url))
+                   (target (match-string 2 url))
+                   (root (expand-file-name (concat "~/" share "/")))
+                   (link (funcall parse (concat root target))))
+              (when-let* ((file (alist-get :file link))
+                          ((file-in-directory-p file root)))
+                link)))))))
+
+(with-eval-after-load 'agent-shell-markdown
+  (unless (advice-member-p #'joe/agent-shell-parse-shared-link
+                           'agent-shell-markdown--parse-local-link)
+    (advice-add 'agent-shell-markdown--parse-local-link :around
+                #'joe/agent-shell-parse-shared-link)))
 ;; `pixel-scroll-precision-interpolate' forces repeated redisplay during a
 ;; wheel gesture.  In a long Agent Shell buffer that can wedge Emacs's main
 ;; thread inside native redisplay, so keep pixel scrolling but skip its
@@ -123,10 +154,9 @@ Keep the agent name so similarly titled sessions remain recognizable."
   ;;         "TERM" "xterm-256color"
   ;;         "TERMINFO_DIRS" "/run/current-system/sw/share/terminfo")
   ;;        '("NO_COLOR")))
-  ;; Use Codex directly for new shells. Other agents remain available through
-  ;; their own launch commands or by changing this preference.
-  (setq agent-shell-preferred-agent-config 'codex
-        agent-shell-openai-default-model-id "gpt-6-sol"
+  ;; The confined default is installed below, after its definition is loaded.
+  ;; These provider defaults do not change the outer confinement policy.
+  (setq agent-shell-openai-default-model-id "gpt-6.1-sol"
         agent-shell-openai-default-session-mode-id "agent-full-access")
   (when (bound-and-true-p joe/noexec-home-p)
     (setq agent-shell-anthropic-claude-acp-command
@@ -151,13 +181,12 @@ Keep the agent name so similarly titled sessions remain recognizable."
   ;; `C-c a' is org-agenda and `C-c s' is eshell; `C-c z' is the
   ;; nearest free key, and matches the C-c z-as-REPL-toggle convention.
   ;; Its uppercase companion switches among existing agent sessions.
-  (("C-c z" . agent-shell)
+  (("C-c z" . joe/confined-agent)
    ("C-c Z" . agent-shell-switch-buffer)))
 
 (use-package agent-shell-notifications
-  ;; Keep this small package as a visible source checkout: it is not in the
-  ;; package archives used by this configuration.
-  :load-path "~/projects/agent-shell-notifications"
+  ;; Load the fixed host copy, not the agent-writable source checkout.
+  :load-path "/home/joe/.local/lib/lockdown-host-runtime-20261116/agent-shell-notifications"
   :after agent-shell
   :hook (agent-shell-mode . agent-shell-notifications-mode))
 
@@ -172,9 +201,8 @@ Keep the agent name so similarly titled sessions remain recognizable."
       (markdown-toggle-markup-hiding 1))))
 
 (use-package agent-recall
-  ;; Keep the upstream checkout visible and update it with git, just like
-  ;; agent-shell-notifications. Do not duplicate it in this config repo.
-  :load-path "~/projects/agent-recall"
+  ;; Source updates require review before replacing this fixed host copy.
+  :load-path "/home/joe/.local/lib/lockdown-host-runtime-20261116/agent-recall"
   :after agent-shell
   :hook ((agent-shell-mode . agent-recall-track-sessions)
          (agent-recall-transcript-mode . joe/agent-recall-style-transcript))
@@ -183,6 +211,11 @@ Keep the agent name so similarly titled sessions remain recognizable."
         agent-recall-extra-transcript-dirs '((:dir "~/.agent-shell/transcripts"))
         agent-recall-search-function 'consult-ripgrep
         agent-recall-browse-sort 'modified-desc))
+
+;; New default sessions use the confined service. No unrestricted fallback.
+;; Existing conversations are not migrated or killed.
+(require 'joe-confined-agent)
+(joe/confined-agent-use-as-default)
 
 (provide 'joe-ai)
 ;;; joe-ai.el ends here
