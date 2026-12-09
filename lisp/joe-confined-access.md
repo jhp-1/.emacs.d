@@ -11,7 +11,21 @@ These are live shared files. Use task-scoped reads and writes. Keep new jobs und
 
 This guide is supplied by Agent Shell with each normal confined prompt. It is operational context, not proof that every path works. Verify access when needed.
 
-The live Firefox homepage runs from a separate host-private deployment. Editing the shared source does not deploy it. Prepare source changes and tests; host deployment requires separate review.
+## Command failures and approval requests
+
+The confinement gateway rejects all agent-to-client requests, including `session/request_permission`. These requests do not reach Emacs. Joe sees no approval prompt.
+
+The worker cannot change host policy. Never create, submit, or suggest host review requests. When access blocks a task, state the specific limit and continue any work the current access permits.
+
+Never claim that Joe rejected, dismissed, or canceled an approval from a generic tool result alone. An "aborted by user" result does not identify who caused it.
+
+The Read-only, Workspace access, and Auto review modes add restrictions inside the existing worker confinement. Their command sandboxes can fail before execution. The Read-only failure observed on 2026-11-24 was `Can't read /proc/sys/kernel/overflowuid: No such file or directory`.
+
+If command startup fails, report the error. Do not retry through an approval request. That request cannot reach Joe and can cancel the turn. Do not claim to inspect files if no command ran.
+
+The session control "Commands inside confinement" permits commands within the existing worker boundary. It does not grant host administrator access. Ask Joe before changing a deliberately restricted mode. Do not change the worker protections or promise that every command will work.
+
+The Firefox homepage runs from a separate host-private deployment. Use the catalogue publisher for live link updates. Other homepage changes can be prepared and tested in the shared source.
 
 The original runtime does not mount Joe’s home dotfiles. Joe has approved a separate read/write dotfile and /mnt expansion. Check actual paths in each worker: /home/joe/.config/beets/library.db and /mnt/media/Music are live host paths when the expansion is active, not copies. If they are absent, the worker is still on the original scope. While working with expanded access, read or modify sensitive files only for the current task. Do not unnecessarily read, disclose, copy, or transmit credentials. Live Emacs/desktop sockets and administrator controls are not directly granted by the expansion. This guide grants no permissions.
 
@@ -19,7 +33,7 @@ The original runtime does not mount Joe’s home dotfiles. Joe has approved a se
 
 A private host capability module now provides selected operations. Read /files/projects/agent-capabilities/README.md before using it. Run `python3 /files/projects/agent-capabilities/client.py list` to discover the live operations. Homepage links can be published from a catalogue through a fixed trusted template. Named local service status/restart/refresh operations are available without host shell access. These are explicit exceptions to the general host-control restriction above, not authority to access other host files or controls.
 
-For a new workflow, first read /files/projects/agent-capabilities/WORKFLOWS.md. Work directly in existing shares where possible. Request a new bounded operation with the client when needed; pending requests do not grant permission. Do not conclude all host effects are impossible without checking the available operations. The main music/audiobook libraries are under /mnt/media, not /files/Music. Check /mnt/media before concluding that they are absent. The expanded PDF/media tool set is separate and is not installed by the dotfile and /mnt expansion. On first use, run /files/projects/agent-capabilities/worker_probe.py with python3 to verify socket access inside this worker and report any failure accurately.
+For a new workflow, first read /files/projects/agent-capabilities/WORKFLOWS.md. Work directly in existing shares where possible. Do not conclude all host effects are impossible without checking the available operations. The main music/audiobook libraries are under /mnt/media, not /files/Music. Check /mnt/media before concluding that they are absent. The expanded PDF/media tool set is separate and is not installed by the dotfile and /mnt expansion. On first use, run /files/projects/agent-capabilities/worker_probe.py with python3 to verify socket access inside this worker and report any failure accurately.
 
 ## ADB scope update
 

@@ -28,6 +28,35 @@
 (declare-function agent-shell-make-environment-variables "agent-shell")
 
 ;;;; agent-shell
+
+(with-eval-after-load 'embark
+  (require 'joe-agent-shell-links))
+
+(defun joe/agent-shell-parse-shared-link (parse url)
+  "Resolve confined Agent Shell links to the matching desktop files."
+  (or (funcall parse url)
+      (unless (file-remote-p default-directory)
+        (let ((case-fold-search nil))
+          (when (string-match
+                 (rx bos (? "file://") "/files/"
+                     (group (or "Documents" "Downloads" "Music" "Notes"
+                                "Pictures" "Texts" "Videos" "archive" "bin"
+                                "projects" "secure-archive" "sound"))
+                     "/" (group (* anything)) eos)
+                 url)
+            (let* ((share (match-string 1 url))
+                   (target (match-string 2 url))
+                   (root (expand-file-name (concat "~/" share "/")))
+                   (link (funcall parse (concat root target))))
+              (when-let* ((file (alist-get :file link))
+                          ((file-in-directory-p file root)))
+                link)))))))
+
+(with-eval-after-load 'agent-shell-markdown
+  (unless (advice-member-p #'joe/agent-shell-parse-shared-link
+                           'agent-shell-markdown--parse-local-link)
+    (advice-add 'agent-shell-markdown--parse-local-link :around
+                #'joe/agent-shell-parse-shared-link)))
 ;; `pixel-scroll-precision-interpolate' forces repeated redisplay during a
 ;; wheel gesture.  In a long Agent Shell buffer that can wedge Emacs's main
 ;; thread inside native redisplay, so keep pixel scrolling but skip its
