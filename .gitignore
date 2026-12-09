@@ -27,3 +27,9 @@ network-security.data
 
 # Local research configuration
 /lisp/joe-counting-house.el
+
+# Local settings
+/local-settings.el
+/.claude/settings.local.json
+/lisp/joe-confined-access.md
+/nixos/HANDOFF.md

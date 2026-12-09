@@ -34,10 +34,10 @@
   (setq org-startup-folded 'fold)
   (setq org-capture-templates
         `(("l" "Link" entry
-           (file+headline ,(expand-file-name "20240410T184722--reading-list__life_reading.org" joe/notes-dir) "Websites")
+           (file+headline ,(expand-file-name (or (bound-and-true-p joe/reading-list-file) "reading-list.org") joe/notes-dir) "Websites")
            "* %?\n  %a")
           ("t" "Task" entry
-           (file ,(expand-file-name "20241021T152220--tasks.org" joe/notes-dir))
+           (file ,(expand-file-name (or (bound-and-true-p joe/tasks-file) "tasks.org") joe/notes-dir))
            "* TODO %?\n  SCHEDULED: %t")
 
           ("n" "New note (with Denote)" plain
