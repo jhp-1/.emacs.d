@@ -96,7 +96,7 @@
   (setq notmuch-saved-searches
         '((:name "inbox"   :query "tag:inbox"  :key "i" :sort-order newest-first)
           (:name "unread"  :query "tag:unread" :key "u" :sort-order newest-first)
-          (:name "flagged" :query "tag:flagged":key "f" :sort-order newest-first)
+          (:name "flagged" :query "tag:flagged" :key "f" :sort-order newest-first)
           (:name "sent"    :query "tag:sent"   :key "s" :sort-order newest-first)
           (:name "drafts"  :query "tag:draft"  :key "d" :sort-order newest-first)
           (:name "today"   :query "date:today" :key "t" :sort-order newest-first)
@@ -124,6 +124,12 @@
 
 (keymap-global-set "C-c I" #'joe/notmuch-inbox)
 (keymap-global-set "C-c U" #'joe/notmuch-unread)
+
+;;;;; consult-notmuch
+(use-package consult-notmuch
+  :ensure t
+  :after notmuch
+  :bind ("C-c D" . consult-notmuch))
 
 ;;;;; Syncing
 ;; The actual work — mbsync, notmuch new, tagging, and the desktop

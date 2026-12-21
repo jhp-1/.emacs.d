@@ -166,12 +166,18 @@ dependencies, raised from a package that is otherwise up to date."
                                                              ".dir-locals.el")
                                      default-directory)))))
   (add-to-list 'safe-local-variable-values v))
+;;;; Markdown table display
+(autoload 'joe/markdown-table-display-mode "joe-markdown-tables" nil t)
+(add-hook 'markdown-mode-hook #'joe/markdown-table-display-mode)
+
 ;;;; auto-package-update
 (use-package auto-package-update
   :ensure t
   :defer t
   :config
   (setq auto-package-update-delete-old-versions t)
+  ;; Agent Shell 1.0 is the reviewed release; the ACP stack and Agent Recall
+  ;; are no longer excluded from automatic package updates.
   (setq auto-package-update-interval 7))
 
 ;;;; pdf-view midnight colors

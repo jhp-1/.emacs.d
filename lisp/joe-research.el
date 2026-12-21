@@ -23,7 +23,7 @@
           (bib-file (car citar-bibliography)))
       (with-temp-buffer
         (insert-file-contents bib-file)
-        (end-of-buffer)
+        (goto-char (point-max))
         (search-backward "@")
         (search-forward "{")
         (set-mark (point))
@@ -416,7 +416,7 @@ is how a whole batch import once sat untagged and unnoticed."
   "Write bibtex title/author/year for CITEKEY to FILE via exiftool."
   (let* ((title (joe/citar--clean-bibtex-value (citar-get-value "title" citekey)))
          (author (or (joe/citar--clean-bibtex-value (citar-get-value "author" citekey))
-                     (when-let ((ed (joe/citar--clean-bibtex-value (citar-get-value "editor" citekey))))
+                     (when-let* ((ed (joe/citar--clean-bibtex-value (citar-get-value "editor" citekey))))
                        (concat ed " (ed.)"))))
          (year-raw (or (citar-get-value "year" citekey)
                        (citar-get-value "date" citekey)))
@@ -1334,7 +1334,7 @@ for each newly-committed entry from `joe/bib-keywords'.  Set to nil to
 skip tagging (e.g. no `codex' CLI, or its quota is spent) without
 losing the setting.")
 
-(defvar joe/codex-cli-model "gpt-5.6-terra"
+(defvar joe/codex-cli-model "gpt-6.1-terra"
   "Model passed to `codex exec --model' to auto-tag imported books.
 The task is closed-vocabulary word-picking, not reasoning, so the
 cheap Terra model is sufficient.  Pin the ID so a future default-model
@@ -1694,7 +1694,7 @@ candidates as having come from the PDF text layer."
         (unwind-protect
             (progn
               (setq res
-                    (if-let ((problem (plist-get prep :error)))
+                    (if-let* ((problem (plist-get prep :error)))
                         (list :status 'failed :reason
                               (format "EPUB conversion failed: %s" problem)
                               :file source :source source)

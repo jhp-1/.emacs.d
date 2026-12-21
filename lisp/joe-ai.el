@@ -67,34 +67,6 @@
     (setq-local pixel-scroll-precision-interpolate-mice nil
                 pixel-scroll-precision-large-scroll-height nil)))
 
-(defvar-local joe/agent-shell-title-subscription nil
-  "Subscription that keeps this shell buffer named after its session title.")
-
-(defun joe/agent-shell-name-from-title (&optional event)
-  "Name this shell buffer after its session title, including EVENT updates.
-Keep the agent name so similarly titled sessions remain recognizable."
-  (when-let* ((title (or (map-elt (map-elt event :data) :title)
-                         (map-nested-elt agent-shell--state '(:session :title))))
-              (title (string-trim (car (split-string title "\n"))))
-              ((not (string-empty-p title)))
-              (agent (map-nested-elt agent-shell--state
-                                     '(:agent-config :buffer-name))))
-    (let ((short-title (if (> (length title) 50)
-                           (concat (substring title 0 47) "...")
-                         title)))
-      (shell-maker-set-buffer-name
-       (current-buffer) (format "%s: %s" agent short-title)))))
-
-(defun joe/agent-shell-track-title ()
-  "Use the session title as the buffer name shown by `consult-buffer'."
-  (unless joe/agent-shell-title-subscription
-    (setq joe/agent-shell-title-subscription
-          (agent-shell-subscribe-to
-           :shell-buffer (current-buffer)
-           :event 'session-title-changed
-           :on-event #'joe/agent-shell-name-from-title)))
-  (joe/agent-shell-name-from-title))
-
 ;; agent-shell talks to Claude through the ACP adapter, an npm package, NOT to
 ;; the `claude' binary directly.  Install it with:
 ;;
@@ -127,15 +99,22 @@ Keep the agent name so similarly titled sessions remain recognizable."
 (use-package agent-shell
   :ensure t
   :defer t
+  ;; Agent Shell 1.0 names shell buffers after the session title and follows
+  ;; title updates natively, so no custom title-tracking hook is needed.
   :hook ((agent-shell-mode . olivetti-mode)
-         (agent-shell-mode . joe/agent-shell-disable-scroll-interpolation)
-         (agent-shell-mode . joe/agent-shell-track-title))
+         (agent-shell-mode . joe/agent-shell-disable-scroll-interpolation))
   ;; `:config', not `:init'.  All three settings live in agent-shell-anthropic,
   ;; which agent-shell.el requires — so in `:init' the constructor below is a
   ;; void function and startup dies with a use-package error.  Nothing reads
   ;; these before the package loads, so deferring them costs nothing.
   :config
-  (setq agent-shell-header-style 'text)
+  (setq agent-shell-header-style 'text
+        ;; Keep the shell buffer as the default interaction mode; the viewport
+        ;; remains available on demand.  Show token usage after each turn.
+        ;; Both are optional agent-shell features; the confined connectors
+        ;; still enforce their own fixed launch rules.
+        agent-shell-prefer-viewport-interaction nil
+        agent-shell-show-usage-at-turn-end t)
   ;; Reuse the subscription login the `claude' CLI already holds, rather than
   ;; putting an API key in a file that lives in a public git repo.  Refresh it
   ;; with `claude setup-token' if sessions start failing to authenticate.
@@ -156,7 +135,7 @@ Keep the agent name so similarly titled sessions remain recognizable."
   ;;        '("NO_COLOR")))
   ;; The confined default is installed below, after its definition is loaded.
   ;; These provider defaults do not change the outer confinement policy.
-  (setq agent-shell-openai-default-model-id "gpt-6.1-sol"
+  (setq agent-shell-openai-default-model-id "gpt-6.2-sol"
         agent-shell-openai-default-session-mode-id "agent-full-access")
   (when (bound-and-true-p joe/noexec-home-p)
     (setq agent-shell-anthropic-claude-acp-command
@@ -184,12 +163,83 @@ Keep the agent name so similarly titled sessions remain recognizable."
   (("C-c z" . joe/confined-agent)
    ("C-c Z" . agent-shell-switch-buffer)))
 
+(defun joe/agent-shell-notifications--shell-in-front-p (shell-buffer)
+  "Return non-nil when SHELL-BUFFER is what the selected Emacs window shows.
+A focused frame displaying a different buffer counts as being away from the
+shell, even when the shell is visible in another window.  An unfocused or
+unknown frame also counts as away, so notifications fire promptly then."
+  (when (eq t (frame-focus-state (selected-frame)))
+    (let ((selected (window-buffer (selected-window)))
+          (viewport (agent-shell-viewport--buffer
+                     :shell-buffer shell-buffer
+                     :existing-only t)))
+      (or (eq selected shell-buffer)
+          (and viewport (eq selected viewport))))))
+
+(defun joe/agent-shell-notifications--context ()
+  "Return a short description of the current shell for notifications."
+  (let* ((state (and (bound-and-true-p agent-shell--state) agent-shell--state))
+         (agent (or (map-nested-elt state '(:agent-config :buffer-name))
+                    "Agent"))
+         (title (or (and (fboundp 'agent-shell-session-title)
+                         (agent-shell-session-title))
+                    (buffer-name)))
+         (cwd (and (fboundp 'agent-shell-cwd)
+                   (ignore-errors (agent-shell-cwd))))
+         (project (and cwd
+                       (abbreviate-file-name (directory-file-name cwd)))))
+    (list :agent agent
+          :title (string-trim (replace-regexp-in-string "\n.*" "" title))
+          :project project)))
+
+(defun joe/agent-shell-notifications--format (type event)
+  "Build descriptive notification content for TYPE and EVENT."
+  (let* ((ctx (joe/agent-shell-notifications--context))
+         (agent (plist-get ctx :agent))
+         (session (plist-get ctx :title))
+         (project (plist-get ctx :project))
+         (where (string-join
+                 (delq nil (list session (and project (concat "in " project))))
+                 " · ")))
+    (pcase type
+      ('permission-request
+       (let* ((tool-call (map-nested-elt event '(:data :tool-call)))
+              (kind (map-elt tool-call :kind))
+              (detail (agent-shell-notifications--format-permission-message
+                       tool-call))
+              (action (if (and kind (not (string-empty-p kind)))
+                          (capitalize kind)
+                        "Permission")))
+         (list :title (format "%s needs permission: %s" agent action)
+               :body (string-join
+                      (delq nil (list detail where))
+                      "\n"))))
+      ('turn-complete
+       (list :title (if (equal (map-nested-elt event '(:data :stop-reason))
+                               "end_turn")
+                        (format "%s finished" agent)
+                      (format "%s stopped" agent))
+             :body (or (and (not (string-empty-p where)) where)
+                       session)))
+      (_ (list :title (format "%s: %s" agent type))))))
+
 (when-let* ((runtime (bound-and-true-p joe/host-runtime-directory)))
   (add-to-list 'load-path (expand-file-name "agent-shell-notifications" runtime))
   (use-package agent-shell-notifications
     ;; Load the fixed host copy, not the agent-writable source checkout.
+    :ensure nil
     :after agent-shell
-    :hook (agent-shell-mode . agent-shell-notifications-mode)))
+    :hook (agent-shell-mode . agent-shell-notifications-mode)
+    :config
+    ;; Notify only when the shell is not the selected buffer in a focused
+    ;; frame: another buffer (even in a split with the shell visible) or a
+    ;; different application.  No idle reminder while sitting in the shell.
+    (setq agent-shell-notifications-shell-visible-function
+          #'joe/agent-shell-notifications--shell-in-front-p
+          agent-shell-notifications-idle-notifications nil
+          agent-shell-notifications-timeout 8
+          agent-shell-notifications-format-function
+          #'joe/agent-shell-notifications--format)))
 
 (defun joe/agent-recall-style-transcript ()
   "Give an Agent Recall transcript a read-only reading layout."
@@ -205,6 +255,7 @@ Keep the agent name so similarly titled sessions remain recognizable."
   (add-to-list 'load-path (expand-file-name "agent-recall" runtime))
   (use-package agent-recall
     ;; Source updates require review before replacing this fixed host copy.
+    :ensure nil
     :after agent-shell
     :hook ((agent-shell-mode . agent-recall-track-sessions)
            (agent-recall-transcript-mode . joe/agent-recall-style-transcript))

@@ -119,13 +119,19 @@
   ;; `savehist-mode' is already on -- joe-core.el enables it before this file
   ;; is loaded.
   (corfu-history-mode 1)
+  (setq corfu-auto-prefix 2
+        corfu-auto-delay 0.2)
   :init
+  (setq corfu-auto t)
   (global-corfu-mode))
 
 ;;;; corfu-terminal
 ;; TTY child frames land in Emacs 31; on 30 in a console, the Corfu popup
 ;; is inert without this.
-(unless (display-graphic-p)
+;; Emacs 31 has native TTY child frames, so corfu-terminal is unnecessary
+;; there and warns when loaded.
+(when (and (< emacs-major-version 31)
+           (not (display-graphic-p)))
   (use-package corfu-terminal
     :ensure t
     :config (corfu-terminal-mode)))
@@ -284,10 +290,11 @@
   ;; Note browsing can show text after a short pause. Keep the general
   ;; library/file commands on their existing manual-preview settings.
   ;; Consult looks up the outer command, including Denote's advised prompts.
+  ;; The joe/denote-transclude-* commands register themselves in
+  ;; joe-org-notes.el, after both functions are defined.
   (consult-customize
    consult-denote-find consult-denote-grep
    denote-open-or-create denote-link denote-find-link denote-find-backlink
-   joe/denote-transclude-file joe/denote-transclude-heading
    :preview-key '(:debounce 0.3 any)))
 
 ;;;; consult-dir

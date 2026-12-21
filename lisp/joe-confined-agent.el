@@ -23,42 +23,55 @@
   (interactive)
   (let ((agent-shell-text-file-capabilities nil))
     (agent-shell--dwim :config (joe/confined-agent-config) :new-shell t)))
-(defun joe/confined-agent--use-codex-name ()
-  "Set the display name of the confined shell in the current buffer."
-  (when-let* ((config (map-elt agent-shell--state :agent-config))
-              ((eq (map-elt config :identifier) 'confined-codex)))
-    (setcdr (assq :buffer-name config) "Codex")
-    (setcdr (assq :mode-line-name config) "Codex")
-    (when (equal mode-name "Confined Codex")
-      (setq mode-name "Codex"))
-    (let* ((name (buffer-name))
-           (prefix (agent-shell--buffer-name-prefix "Codex"))
-           (target
-            (cond
-             ((string-prefix-p "Confined Codex:" name)
-              (string-remove-prefix "Confined " name))
-             ((or (and prefix (string-prefix-p prefix name))
-                  (string-prefix-p "Confined Codex" name))
-              "Codex"))))
-      (when target
-        (shell-maker-set-buffer-name (current-buffer) target)))))
 
-(add-hook 'agent-shell-mode-hook #'joe/confined-agent--use-codex-name)
+(defun joe/confined-opencode-config ()
+  "Return the dedicated OpenCode connector with worker-local tools."
+  (agent-shell-make-agent-config
+   :identifier 'confined-opencode
+   :mode-line-name "OpenCode"
+   :buffer-name "OpenCode"
+   :shell-prompt "OpenCode> "
+   :shell-prompt-regexp "OpenCode> "
+   :welcome-function (lambda (_config)
+                       "Confined OpenCode with DeepSeek V4.1 Flash 1214 on OpenRouter and Tavily search and extraction.")
+   :needs-authentication nil
+   :mcp-servers []
+   :client-maker (lambda (buffer)
+                   (with-current-buffer buffer
+                     (setq-local agent-shell-text-file-capabilities nil))
+                   (agent-shell--make-acp-client
+                    :command "/run/current-system/sw/bin/agent-confined-opencode"
+                    :context-buffer buffer))))
+
+(defun joe/confined-opencode ()
+  "Start a new confined OpenCode session.
+Each call always creates a fresh session, regardless of session strategy."
+  (interactive)
+  (let ((agent-shell-text-file-capabilities nil)
+        (agent-shell-session-strategy 'new))
+    (agent-shell--dwim :config (joe/confined-opencode-config) :new-shell t)))
+
+(defun joe/confined-agent--known-p (identifier)
+  "Return non-nil for the two confined Agent Shell identifiers."
+  (memq identifier '(confined-codex confined-opencode)))
 
 (defun joe/confined-agent-use-as-default ()
   "Use confinement for new default sessions. Preserve existing conversations."
-  ;; Keep the ordinary agent picker on the confined factory. This is UX,
+  ;; Keep the ordinary agent picker on the confined factories. This is UX,
   ;; not an OS boundary: explicit host launch commands still exist.
-  (setq agent-shell-agent-configs (list #'joe/confined-agent-config)
+  (setq agent-shell-agent-configs (list #'joe/confined-agent-config
+                                        #'joe/confined-opencode-config)
         agent-shell-preferred-agent-config (joe/confined-agent-config))
+  (global-set-key (kbd "C-c o") #'joe/confined-opencode)
   (global-set-key (kbd "C-c z") #'joe/confined-agent))
 
 ;; These checks prevent accidental host launches through Agent Shell. They are
 ;; not an OS boundary against arbitrary Elisp or an unrestricted host process.
 (defun joe/confined-agent--guard-client (original &rest arguments)
-  "Allow only the fixed connector, without launch overrides."
-  (unless (and (equal (plist-get arguments :command)
-                      "/run/current-system/sw/bin/agent-confined-codex")
+  "Allow only the two fixed connectors without launch overrides."
+  (unless (and (member (plist-get arguments :command)
+                       '("/run/current-system/sw/bin/agent-confined-codex"
+                         "/run/current-system/sw/bin/agent-confined-opencode"))
                (null (plist-get arguments :command-params))
                (null (plist-get arguments :environment-variables))
                (null agent-shell-command-prefix))
@@ -67,17 +80,17 @@
 
 (defun joe/confined-agent--guard-start (original &rest arguments)
   "Reject old provider configurations before creating a shell."
-  (unless (eq (map-elt (plist-get arguments :config) :identifier)
-              'confined-codex)
+  (unless (joe/confined-agent--known-p
+           (map-elt (plist-get arguments :config) :identifier))
     (user-error "Unconfined agent configuration blocked. Use C-c z"))
   (apply original arguments))
 
 (defun joe/confined-agent--guard-restart (original &rest arguments)
   "Reject host-agent restart before it destroys an existing conversation."
   (when-let* ((buffer (agent-shell--current-shell)))
-    (unless (eq (map-nested-elt (buffer-local-value 'agent-shell--state buffer)
-                               '(:agent-config :identifier))
-                'confined-codex)
+    (unless (joe/confined-agent--known-p
+             (map-nested-elt (buffer-local-value 'agent-shell--state buffer)
+                             '(:agent-config :identifier)))
       (user-error "Host-agent restart blocked. Conversation preserved. Use C-c z")))
   (apply original arguments))
 
@@ -92,8 +105,8 @@
 
 (defun joe/confined-agent--add-access-memory (blocks)
   "Include the fixed access guide in confined text prompts only."
-  (if (not (eq (map-nested-elt agent-shell--state '(:agent-config :identifier))
-               'confined-codex))
+  (if (not (joe/confined-agent--known-p
+            (map-nested-elt agent-shell--state '(:agent-config :identifier))))
       blocks
     (let ((guide (with-temp-buffer
                    (set-buffer-multibyte nil)

@@ -28,10 +28,13 @@
 ;; So plain deletion both fixes the crash and gets the intended behaviour.
 
 ;;;; Org
+(declare-function avy-org-goto-heading-timer "avy")
 (use-package org
   :bind
-  ("C-c c" . org-capture)
-  ("C-c a" . org-agenda)
+  (("C-c c" . org-capture)
+   ("C-c a" . org-agenda)
+   :map org-mode-map
+   ("M-g h" . avy-org-goto-heading-timer))
   :config
   (setq org-M-RET-may-split-line '((default . nil)))
   (setq org-insert-heading-respect-content t)
@@ -336,6 +339,14 @@ notes at once, the denote-files dblocks above are the better tool."
     (unless (bolp) (insert "\n"))
     (insert (format "#+transclude: [[denote:%s][%s]]\n"
                     identifier (denote-get-link-description file)))))
+
+;; Register these only once both commands exist.  joe-completion.el loads
+;; before this module, so putting them there makes consult-customize warn
+;; that the commands are unknown.
+(with-eval-after-load 'consult
+  (consult-customize
+   joe/denote-transclude-file joe/denote-transclude-heading
+   :preview-key '(:debounce 0.3 any)))
 
 ;; `:after org' rather than `:defer', matching the denote-org block above: the
 ;; bindings live in `org-mode-map', so the form has to wait for that map to

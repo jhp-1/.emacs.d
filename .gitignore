@@ -18,7 +18,7 @@ eshell/
 elpa/
 history
 org-persist/
-package-quickstart.el
+package-quickstart*.el
 places
 projects
 recentf
@@ -35,7 +35,8 @@ daemon-exit.log
 # Local research configuration
 /lisp/joe-counting-house.el
 
-# Local settings
+# Local settings and pre-upgrade backups
+/.before-*/
 /local-settings.el
 /.claude/settings.local.json
 /lisp/joe-confined-access.md

@@ -116,8 +116,9 @@ With prefix arg NEW, force a fresh session."
   (setq tmr-sound-file
         "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"))
 
-(provide 'joe-tools)
 ;;;; bluetooth
 (use-package bluetooth
   :ensure t)
+
+(provide 'joe-tools)
 ;;; joe-tools.el ends here

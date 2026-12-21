@@ -79,7 +79,10 @@ Return ORIGINAL's image if conversion is unavailable or fails."
 (use-package eww
   :ensure nil
   :init
-  (setq browse-url-browser-function #'eww-browse-url)
+  (setq browse-url-browser-function
+        (if (bound-and-true-p joe/nix-emacs-p)
+            #'browse-url-xdg-open
+          #'eww-browse-url))
   :config
   (setq eww-search-prefix "https://duckduckgo.com/html/?q=")
   (setq eww-download-directory

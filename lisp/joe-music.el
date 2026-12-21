@@ -30,7 +30,7 @@
         (jack (joe/music--jack-library-directory)))
     (setenv "LD_LIBRARY_PATH"
             (concat jack
-                    (when-let ((existing (getenv "LD_LIBRARY_PATH")))
+                    (when-let* ((existing (getenv "LD_LIBRARY_PATH")))
                       (concat ":" existing))))
     (sclang-start)))
 
@@ -50,11 +50,11 @@
     (let ((process-environment (copy-sequence process-environment)))
       (setenv "LD_LIBRARY_PATH"
               (concat (joe/music--jack-library-directory)
-                      (when-let ((existing (getenv "LD_LIBRARY_PATH")))
+                      (when-let* ((existing (getenv "LD_LIBRARY_PATH")))
                         (concat ":" existing))))
       (setenv "JAVA_TOOL_OPTIONS"
               (concat "-Djna.boot.library.path=" native-directory
-                      (when-let ((existing (getenv "JAVA_TOOL_OPTIONS")))
+                      (when-let* ((existing (getenv "JAVA_TOOL_OPTIONS")))
                         (concat " " existing))))
       (with-current-buffer (find-file-noselect entry-file)
         (cider-jack-in-clj

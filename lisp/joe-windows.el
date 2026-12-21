@@ -455,8 +455,12 @@ Installed on `.' in `avy-dispatch-alist'."
   :ensure t
   :custom
   (avy-all-windows t)
+  (avy-timeout-seconds 0.35)
   :bind
   (("M-j" . avy-goto-char-timer)
+   ;; Visible targets that are easier to label than to reach by search.
+   ("M-g l" . avy-goto-line)
+   ("M-g w" . avy-goto-word-1)
    ;; The same key inside a search: `avy-isearch' labels the matches already
    ;; highlighted by isearch and jumps to the one you pick, which beats
    ;; pressing `C-s' repeatedly to walk to the fourth hit. Consistent with the

@@ -89,6 +89,10 @@ than in a Storage Access Framework folder.")
 ;; consequently never even generated). Regenerate by hand after editing
 ;; package state outside Emacs: M-x package-quickstart-refresh.
 (setq package-quickstart t)
+;; Emacs 30 and 31 load different Nix package trees, including on rollback.
+(when (and (= emacs-major-version 31) (eq system-type 'gnu/linux))
+  (setq package-quickstart-file
+        (expand-file-name "package-quickstart-31.el" user-emacs-directory)))
 
 ;; native-comp: reduce verbosity
 (setq native-comp-async-report-warnings-errors nil)

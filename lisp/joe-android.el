@@ -46,12 +46,12 @@ refused to an ordinary app UID:
     $ settings get secure ui_night_mode
     SecurityException: getCurrentUser() ... requires INTERACT_ACROSS_USERS
 
-Both permissions are signature-level, so `pm grant\=' will not hand them
+Both permissions are signature-level, so `pm grant' will not hand them
 over even with root on the device.  The port exposes no native
 alternative either -- there is no appearance or night-mode function
-anywhere in its `android-*\=' namespace.
+anywhere in its `android-*' namespace.
 
-So joe-ui.el uses `joe/solar-enable\=' on Android instead: sunrise/sunset
+So joe-ui.el uses `joe/solar-enable' on Android instead: sunrise/sunset
 from built-in solar.el, the same switcher the console appliance uses.
 It needs no permissions and no subprocess at all, which also disposes of
 the battery question this variable used to raise.
@@ -59,16 +59,16 @@ the battery question this variable used to raise.
 Kept, rather than deleted, because the obstacle is a permission policy
 and not a fact about Emacs: should a future release expose the ui mode
 to apps, setting this to t re-enables the auto-dark path, which
-joe-ui.el still configures with `auto-dark-detection-method\=' set to
-`termux\=' (auto-dark will not pick that itself -- its detector requires
-`system-type\=' to be gnu/linux, true of Emacs running INSIDE Termux but
-not of this APK, where it is `android\=').")
+joe-ui.el still configures with `auto-dark-detection-method' set to
+`termux' (auto-dark will not pick that itself -- its detector requires
+`system-type' to be gnu/linux, true of Emacs running INSIDE Termux but
+not of this APK, where it is `android').")
 
 (defvar joe/android-notifications nil
-  "When non-nil, send `alert\=' notifications to Android's shade.
+  "When non-nil, send `alert' notifications to Android's shade.
 Off until verified on the device.  The Emacs side is solid -- the port
-has a native `android-notifications-notify\=', so no Termux, no
-termux-api and no D-Bus -- but the useful part is org-alert\='s repeating
+has a native `android-notifications-notify', so no Termux, no
+termux-api and no D-Bus -- but the useful part is org-alert's repeating
 timer, and a timer only fires while the process is alive.  Android doze
 suspends backgrounded apps, so exempt Emacs from battery optimisation
 and confirm alerts still arrive before relying on this.")
